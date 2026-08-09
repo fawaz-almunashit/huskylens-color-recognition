@@ -73,8 +73,7 @@ delay(500);
 
 
 
-
-# Color Recognition Using HuskyLens
+ Color Recognition Using HuskyLens
 
 ## Description
 
