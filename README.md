@@ -44,7 +44,14 @@ Color detected
 - The sketch keeps retrying until the sensor answers on the I2C bus.
 - A failed request is reported and retried on the next cycle, so a loose cable does not freeze the program.
 
-The compiled sketch uses 7,740 bytes of flash (24%) and 898 bytes of RAM (44%) on the Uno.
+## Memory use
+
+An Uno has only 2,048 bytes of RAM, and text constants fill it by default. The sketch keeps its messages in flash with the `F()` macro, which cut the RAM by 18%.
+
+| | First version | Current version |
+| --- | --- | --- |
+| RAM | 1,098 bytes (54%) | **898 bytes (44%)** |
+| Flash | 7,766 bytes (24%) | 7,740 bytes (24%) |
 
 ---
 
