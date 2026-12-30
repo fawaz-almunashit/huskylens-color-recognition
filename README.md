@@ -1,156 +1,56 @@
- # HuskyLens Color Recognition
+# HuskyLens Color Recognition with Arduino
 
-```cpp
-#include <Wire.h>
-#include "HUSKYLENS.h"
+[![Build](https://github.com/fawaz-almunashit/huskylens-color-recognition/actions/workflows/build.yml/badge.svg)](https://github.com/fawaz-almunashit/huskylens-color-recognition/actions/workflows/build.yml)
 
-HUSKYLENS huskylens;
+An Arduino Uno reads color detections from a HuskyLens AI vision sensor over I2C and prints the ID, position and size of each detected color.
 
-void setup()
-{
-Serial.begin(115200);
+```mermaid
+flowchart LR
+    A[Colored object] --> B[HuskyLens<br>on-board color recognition]
+    B -- I2C --> C[Arduino Uno]
+    C -- USB serial, 115200 baud --> D[Serial Monitor]
+```
 
-Wire.begin();
+The sensor does the image processing itself, so the Uno only asks for the result and stays free for other work such as driving motors.
 
-while (!huskylens.begin(Wire))
-{
-Serial.println("HuskyLens connection failed");
-delay(1000);
-}
+## Wiring
 
-Serial.println("HuskyLens connected");
+| HuskyLens | Arduino Uno |
+| --- | --- |
+| + (VCC) | 5V |
+| − (GND) | GND |
+| T (SDA, green wire) | A4 |
+| R (SCL, blue wire) | A5 |
 
-while (!huskylens.writeAlgorithm(ALGORITHM_COLOR_RECOGNITION))
-{
-Serial.println("Color Recognition failed");
-delay(500);
-}
+## Run it
 
-Serial.println("Color Recognition started");
-}
+1. Install the HUSKYLENS library: download `HUSKYLENS.zip` from [HuskyLens/HUSKYLENSArduino](https://github.com/HuskyLens/HUSKYLENSArduino), then choose **Sketch > Include Library > Add .ZIP Library** in the Arduino IDE.
+2. On the HuskyLens, set the protocol to **I2C** in General Settings.
+3. In Color Recognition mode, point the sensor at a color and press the learning button to teach it.
+4. Open `HuskyLens_Color_Recognition/HuskyLens_Color_Recognition.ino`, select **Arduino Uno** and upload.
+5. Open the Serial Monitor at **115200** baud.
 
-void loop()
-{
-if (!huskylens.request())
-{
-Serial.println("Request failed");
-delay(500);
-return;
-}
+## Output format
 
-if (huskylens.available())
-{
-HUSKYLENSResult result = huskylens.read();
+```text
+HuskyLens connected
+Color Recognition started
+Color ID: <1 for the first learned color, 2 for the second, ...>
+X: <horizontal center, pixels>
+Y: <vertical center, pixels>
+Width: <pixels>
+Height: <pixels>
+Color detected
+----------------
+```
 
-Serial.print("Color ID: ");
-Serial.println(result.ID);
+## Error handling
 
-Serial.print("X: ");
-Serial.println(result.xCenter);
+- The sketch keeps retrying until the sensor answers on the I2C bus.
+- A failed request is reported and retried on the next cycle, so a loose cable does not freeze the program.
 
-Serial.print("Y: ");
-Serial.println(result.yCenter);
+The compiled sketch uses 7,740 bytes of flash (24%) and 898 bytes of RAM (44%) on the Uno.
 
-Serial.print("Width: ");
-Serial.println(result.width);
+---
 
-Serial.print("Height: ");
-Serial.println(result.height);
-
-Serial.println("Color detected");
-Serial.println("----------------");
-}
-else
-{
-Serial.println("No color detected");
-}
-
-delay(500);
-}
-
-
-
-
-
-
- Color Recognition Using HuskyLens
-
-## Description
-
-This project uses HuskyLens and Arduino Uno to recognize colors.
-
-HuskyLens detects the color and sends the detection information to Arduino using I2C communication.
-
-Arduino displays the detected information in the Serial Monitor.
-
-## Requirements
-
-- HuskyLens
-- Arduino Uno
-- USB cable
-- HuskyLens cable
-- Arduino IDE
-
-## Connection
-
-HuskyLens VCC → Arduino 5V
-
-HuskyLens GND → Arduino GND
-
-HuskyLens SDA → Arduino A4
-
-HuskyLens SCL → Arduino A5
-
-## Setup
-
-Set HuskyLens to:
-
-Color Recognition
-
-Set the communication protocol to:
-
-I2C
-
-## Installation
-
-Install the HUSKYLENS Arduino library.
-
-Open the Arduino IDE and upload:
-
-HuskyLens_Color_Recognition.ino
-
-## Run
-
-After uploading the program, open the Serial Monitor.
-
-Set the baud rate to:
-
-115200
-
-Place a colored object in front of HuskyLens.
-
-## Result
-
-HuskyLens recognizes the color and sends the detection information to Arduino.
-
-The Serial Monitor displays:
-
-- Color ID
-- X position
-- Y position
-- Width
-- Height
-
-## How It Works
-
-HuskyLens captures the image using its camera.
-
-The Color Recognition algorithm detects the color.
-
-The detected information is sent to Arduino through I2C.
-
-Arduino reads the information and displays it through the Serial Monitor.
-
-## Conclusion
-
-This project demonstrates real-time color recognition using HuskyLens and Arduino Uno.
+Built by [Fawaz Saeed Al Munashit](https://github.com/fawaz-almunashit) during the Robotics and AI internship at Smart Methods Est., 2026.

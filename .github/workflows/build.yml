@@ -1,0 +1,23 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  arduino-uno:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the HUSKYLENS library
+        run: |
+          git clone --depth 1 https://github.com/HuskyLens/HUSKYLENSArduino.git /tmp/huskylens
+          mkdir -p "$HOME/Arduino/libraries"
+          cp -r /tmp/huskylens/HUSKYLENS "$HOME/Arduino/libraries/"
+      - uses: arduino/setup-arduino-cli@v2
+      - run: arduino-cli core update-index
+      - run: arduino-cli core install arduino:avr
+      - run: arduino-cli compile --fqbn arduino:avr:uno --warnings default HuskyLens_Color_Recognition
