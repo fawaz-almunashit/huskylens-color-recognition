@@ -4,13 +4,7 @@
 
 An Arduino Uno reads color detections from a HuskyLens AI vision sensor over I2C and prints the ID, position and size of each detected color.
 
-```mermaid
-%%{init: {"flowchart": {"rankSpacing": 32, "nodeSpacing": 32, "padding": 10}}}%%
-flowchart LR
-    A[Colored<br>object] --> B[HuskyLens<br>AI sensor]
-    B -- I2C --> C[Arduino<br>Uno]
-    C -- USB serial --> D[Serial<br>Monitor]
-```
+**Colored object → HuskyLens AI sensor → I2C → Arduino Uno → USB serial → Serial Monitor**
 
 The sensor does the image processing itself, so the Uno only asks for the result and stays free for other work such as driving motors.
 
