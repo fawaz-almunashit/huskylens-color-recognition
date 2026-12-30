@@ -39,6 +39,37 @@ Color detected
 ----------------
 ```
 
+## What happens on the wire
+
+The sensor answers at I2C address `0x32`, at 100 kbit/s. Twice a second, the [sketch](HuskyLens_Color_Recognition/HuskyLens_Color_Recognition.ino) calls `huskylens.request()`, which sends one 6-byte frame:
+
+```text
+55 AA    11       00      20       30
+header   address  length  request  checksum
+```
+
+The sensor first replies with the number of results, then with one frame for each detected color. This example is from the [protocol description](https://github.com/HuskyLens/HUSKYLENSArduino/blob/master/HUSKYLENS%20Protocol.md):
+
+```text
+55 AA 11 0A 2A   2C 01    C8 00    0A 00   14 00    01 00   58
+                 x = 300  y = 200  w = 10  h = 20   ID = 1  checksum
+```
+
+- **Numbers** have two bytes with the low byte first: `2C 01` is 0x012C = 300.
+- **Positions** are pixels in an image of 320 × 240.
+- **The checksum** is the low byte of the sum of all bytes before it. Here the sum is 0x258, so the checksum is `58`.
+- **Each answer has 100 ms to arrive.** After that, `request()` returns false and the sketch reports it.
+
+The loop that uses the result stays short:
+
+```cpp
+if (huskylens.available()) {
+  HUSKYLENSResult result = huskylens.read();
+  printField(F("Color ID: "), result.ID);
+  printField(F("X: "), result.xCenter);
+  printField(F("Y: "), result.yCenter);
+```
+
 ## Error handling
 
 - The sketch keeps retrying until the sensor answers on the I2C bus.
